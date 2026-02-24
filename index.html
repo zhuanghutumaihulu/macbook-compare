@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacBook 比价 · 2026</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh}
+    header{background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08);position:sticky;top:0;z-index:100;text-align:center;padding:16px 20px}
+    header h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+    header p{font-size:13px;color:#6e6e73;margin-top:3px}
+    main{max-width:960px;margin:0 auto;padding:32px 20px 60px}
+    .tab-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:32px}
+    .tab-btn{padding:8px 18px;border-radius:20px;border:1.5px solid #d1d1d6;background:#fff;font-size:14px;font-weight:500;color:#1d1d1f;cursor:pointer;transition:all .2s}
+    .tab-btn:hover{border-color:#0071e3;color:#0071e3}
+    .tab-btn.active{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+    .product-panel{display:none}.product-panel.active{display:block}
+    .product-overview{background:#fff;border-radius:18px;padding:28px 32px;margin-bottom:24px;display:flex;align-items:center;gap:24px}
+    .product-emoji{font-size:56px;line-height:1}
+    .product-info h2{font-size:24px;font-weight:700;letter-spacing:-.3px}
+    .chip-badge{display:inline-block;margin-top:6px;padding:3px 10px;background:#f5f5f7;border-radius:6px;font-size:12px;font-weight:500;color:#6e6e73}
+    .product-desc{margin-top:8px;font-size:14px;color:#6e6e73;line-height:1.5}
+    .config-section{margin-bottom:24px}
+    .config-section h3{font-size:15px;font-weight:600;margin-bottom:12px}
+    .config-options{display:flex;gap:10px;flex-wrap:wrap}
+    .config-btn{padding:10px 20px;border-radius:10px;border:1.5px solid #d1d1d6;background:#fff;font-size:14px;font-weight:500;color:#1d1d1f;cursor:pointer;transition:all .2s}
+    .config-btn:hover{border-color:#0071e3;color:#0071e3}
+    .config-btn.selected{border-color:#0071e3;background:#0071e3;color:#fff}
+    .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+    @media(max-width:640px){.price-grid{grid-template-columns:1fr}}
+    .price-card{border-radius:16px;padding:24px 20px;position:relative;overflow:hidden}
+    .price-card.apple-card{background:#1d1d1f;color:#fff}
+    .price-card.jd-card,.price-card.tmall-card{background:#fff;border:2px solid #e8e8ed}
+    .platform-logo{font-size:13px;font-weight:700;letter-spacing:.3px;margin-bottom:4px}
+    .platform-logo.apple{color:#f5f5f7}.platform-logo.jd{color:#e1251b}.platform-logo.tmall{color:#ff6600}
+    .platform-subtitle{font-size:11px;margin-bottom:16px}
+    .apple-card .platform-subtitle{color:rgba(255,255,255,.5)}
+    .jd-card .platform-subtitle,.tmall-card .platform-subtitle{color:#6e6e73}
+    .original-price{font-size:12px;margin-bottom:4px}
+    .apple-card .original-price{color:rgba(255,255,255,.55)}
+    .jd-card .original-price,.tmall-card .original-price{color:#6e6e73}
+    .final-price{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+    .apple-card .final-price{color:#fff}
+    .price-cny{font-size:18px;font-weight:400}
+    .subsidy-note{font-size:11px;margin-top:4px;margin-bottom:16px}
+    .apple-card .subsidy-note{color:rgba(255,255,255,.45)}
+    .jd-card .subsidy-note,.tmall-card .subsidy-note{color:#6e6e73}
+    .best-badge{display:inline-block;padding:3px 8px;background:#34c759;color:#fff;border-radius:6px;font-size:11px;font-weight:600;margin-bottom:16px}
+    .badge-spacer{height:28px}
+    .buy-btn{display:block;width:100%;padding:11px 16px;border-radius:10px;border:none;font-size:14px;font-weight:500;text-decoration:none;text-align:center;cursor:pointer;transition:opacity .15s}
+    .buy-btn:hover{opacity:.8}
+    .apple-card .buy-btn{background:#fff;color:#1d1d1f}
+    .jd-card .buy-btn{background:#e1251b;color:#fff}
+    .tmall-card .buy-btn{background:#ff6600;color:#fff}
+    .notes-section{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:24px}
+    .notes-toggle{width:100%;padding:16px 20px;background:none;border:none;text-align:left;font-size:14px;font-weight:600;color:#1d1d1f;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .notes-toggle::after{content:'▼';font-size:10px;color:#6e6e73;transition:transform .2s}
+    .notes-toggle.open::after{transform:rotate(180deg)}
+    .notes-content{display:none;padding:0 20px 16px}
+    .notes-content.open{display:block}
+    .notes-content ul{list-style:none;font-size:13px;color:#6e6e73;line-height:1.8}
+    .notes-content li::before{content:'• ';color:#0071e3}
+    footer{text-align:center;padding:32px 20px 20px;font-size:12px;color:#6e6e73;line-height:1.8;border-top:1px solid #e8e8ed;margin-top:20px}
+    footer a{color:#0071e3;text-decoration:none}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🍎 MacBook 比价</h1>
+  <p>数据更新：2026-02-24 · 含国补后到手价 · 价格仅供参考</p>
+</header>
+<main>
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('m5',this)">Pro 14&quot; M5</button>
+    <button class="tab-btn" onclick="switchTab('m4pro',this)">Pro 14&quot; M4 Pro</button>
+    <button class="tab-btn" onclick="switchTab('air13',this)">Air 13&quot; M4</button>
+    <button class="tab-btn" onclick="switchTab('air15',this)">Air 15&quot; M4</button>
+  </nav>
+  <div id="panel-m5" class="product-panel active">
+    <div class="product-overview"><div class="product-emoji">💻</div><div class="product-info"><h2>MacBook Pro 14 英寸</h2><span class="chip-badge">Apple M5 芯片</span><p class="product-desc">10 核 CPU · 10 核 GPU · Liquid Retina XDR 屏<br>最高可配 64GB 统一内存 · 最高 4TB 固态硬盘</p></div></div>
+    <div class="config-section"><h3>选择配置</h3><div class="config-options" id="configs-m5"><button class="config-btn" onclick="selectConfig('m5',0,this)">16GB · 512GB</button><button class="config-btn" onclick="selectConfig('m5',1,this)">16GB · 1TB</button><button class="config-btn selected" onclick="selectConfig('m5',2,this)">24GB · 1TB</button></div></div>
+    <div class="price-grid" id="prices-m5"></div>
+    <div class="notes-section"><button class="notes-toggle" onclick="toggleNotes(this)">购买注意事项</button><div class="notes-content"><ul><li>国补资格需绑定实名手机号，每人每年限享一次</li><li>京东国补：结算时立减 15%，最高减 ￥1,500</li><li>天猋国补：活动期间立减 20%，最高减 ￥2,000，需抢购</li><li>M5 为 2025 年 10 月发布最新款，主力推荐购买 24GB·1TB</li><li>24GB·1TB 深空黑色款 JD 货号：100216921603</li></ul></div></div>
+  </div>
+  <div id="panel-m4pro" class="product-panel">
+    <div class="product-overview"><div class="product-emoji">💻</div><div class="product-info"><h2>MacBook Pro 14 英寸</h2><span class="chip-badge">Apple M4 Pro 芯片</span><p class="product-desc">12/14 核 CPU · 20 核 GPU · Liquid Retina XDR 屏<br>标配 24GB 统一内存 · 专业级多核性能</p></div></div>
+    <div class="config-section"><h3>选择配置</h3><div class="config-options" id="configs-m4pro"><button class="config-btn selected" onclick="selectConfig('m4pro',0,this)">12核 · 24GB · 512GB</button><button class="config-btn" onclick="selectConfig('m4pro',1,this)">14核 · 24GB · 1TB</button></div></div>
+    <div class="price-grid" id="prices-m4pro"></div>
+    <div class="notes-section"><button class="notes-toggle" onclick="toggleNotes(this)">购买注意事项</button><div class="notes-content"><ul><li>M4 Pro 提供更强多核性能，适合视频剪辑、3D 渲染等专业任务</li><li>24GB 统一内存标配，可流畅运行本地大型 AI 模型</li><li>国补资格需绑定实名手机号，每人每年限享一次</li><li>京东国补：最高减 ￥1,500；天猋国补：最高减 ￥2,000</li></ul></div></div>
+  </div>
+  <div id="panel-air13" class="product-panel">
+    <div class="product-overview"><div class="product-emoji">🪶</div><div class="product-info"><h2>MacBook Air 13 英寸</h2><span class="chip-badge">Apple M4 芯片</span><p class="product-desc">10 核 CPU · 10 核 GPU · Liquid Retina 屏<br>无风扇超薄设计 · 全天候续航 · 1.24 kg</p></div></div>
+    <div class="config-section"><h3>选择配置</h3><div class="config-options" id="configs-air13"><button class="config-btn selected" onclick="selectConfig('air13',0,this)">16GB · 256GB</button><button class="config-btn" onclick="selectConfig('air13',1,this)">16GB · 512GB</button></div></div>
+    <div class="price-grid" id="prices-air13"></div>
+    <div class="notes-section"><button class="notes-toggle" onclick="toggleNotes(this)">购买注意事项</button><div class="notes-content"><ul><li>Air 系列无风扇设计，轻便日常首选</li><li>256GB 版本适合轻度使用，建议搭配外置硬盘</li><li>国补资格需绑定实名手机号，每人每年限享一次</li><li>Air 系列价格为参考估算，建议下单前在平台实时确认</li></ul></div></div>
+  </div>
+  <div id="panel-air15" class="product-panel">
+    <div class="product-overview"><div class="product-emoji">🪶</div><div class="product-info"><h2>MacBook Air 15 英寸</h2><span class="chip-badge">Apple M4 芯片</span><p class="product-desc">10 核 CPU · 10 核 GPU · 15.3&quot; Liquid Retina 屏<br>无风扇超薄设计 · 大屏生产力 · 1.51 kg</p></div></div>
+    <div class="config-section"><h3>选择配置</h3><div class="config-options" id="configs-air15"><button class="config-btn selected" onclick="selectConfig('air15',0,this)">16GB · 256GB</button><button class="config-btn" onclick="selectConfig('air15',1,this)">16GB · 512GB</button></div></div>
+    <div class="price-grid" id="prices-air15"></div>
+    <div class="notes-section"><button class="notes-toggle" onclick="toggleNotes(this)">购买注意事项</button><div class="notes-content"><ul><li>Air 15 拥有 15.3 英寸大屏，适合多窗口工作流</li><li>与 Air 13 同款 M4 芯片，性能完全相同，仅尺寸不同</li><li>国补资格需绑定实名手机号，每人每年限享一次</li><li>Air 系列价格为参考估算，建议下单前在平台实时确认</li></ul></div></div>
+  </div>
+</main>
+<footer>
+  <p>价格数据来源：苹果官网 · 京东自营 · 天猋旗舰店 · 什么値得买</p>
+  <p>国补政策：2025–2026 国家以旧换新补贴，限额有限，先到先得</p>
+  <p>⚠️ 到手价仅供参考，请以各平台实时价格为准，活动随时可能结束</p>
+</footer>
+<script>
+const SUBSIDY={jd:{rate:.15,cap:1500},tmall:{rate:.20,cap:2000}};
+function calcPrice(o,p){const{rate,cap}=SUBSIDY[p];return Math.round(o-Math.min(o*rate,cap))}
+function fmt(n){return n.toLocaleString('zh-CN')}
+const PRODUCTS={
+  m5:{defaultConfig:2,configs:[{label:'16GB · 512GB',price:12999},{label:'16GB · 1TB',price:14499},{label:'24GB · 1TB',price:15999}],links:{apple:'https://www.apple.com.cn/shop/buy-mac/macbook-pro',jd:'https://item.jd.com/100216921603.html',tmall:'https://mac.tmall.com'}},
+  m4pro:{defaultConfig:0,configs:[{label:'12核 · 24GB · 512GB',price:16999},{label:'14核 · 24GB · 1TB',price:19999}],links:{apple:'https://www.apple.com.cn/shop/buy-mac/macbook-pro',jd:'https://www.jd.com/search?keyword=MacBook+Pro+M4+Pro',tmall:'https://mac.tmall.com'}},
+  air13:{defaultConfig:0,configs:[{label:'16GB · 256GB',price:7999},{label:'16GB · 512GB',price:9499}],links:{apple:'https://www.apple.com.cn/shop/buy-mac/macbook-air',jd:'https://www.jd.com/search?keyword=MacBook+Air+13+M4',tmall:'https://mac.tmall.com'}},
+  air15:{defaultConfig:0,configs:[{label:'16GB · 256GB',price:9499},{label:'16GB · 512GB',price:10999}],links:{apple:'https://www.apple.com.cn/shop/buy-mac/macbook-air',jd:'https://www.jd.com/search?keyword=MacBook+Air+15+M4',tmall:'https://mac.tmall.com'}}
+};
+const activeConfig={};Object.keys(PRODUCTS).forEach(id=>{activeConfig[id]=PRODUCTS[id].defaultConfig});
+function switchTab(id,btn){document.querySelectorAll('.product-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('panel-'+id).classList.add('active');btn.classList.add('active')}
+function selectConfig(pid,idx,btn){activeConfig[pid]=idx;btn.closest('.config-options').querySelectorAll('.config-btn').forEach((b,i)=>b.classList.toggle('selected',i===idx));renderPrices(pid)}
+function renderPrices(pid){
+  const p=PRODUCTS[pid],cfg=p.configs[activeConfig[pid]],orig=cfg.price;
+  const jdP=calcPrice(orig,'jd'),tmallP=calcPrice(orig,'tmall'),lp=Math.min(jdP,tmallP);
+  const badge=s=>s?'<div class="best-badge">✅ 当前最低价</div>':'<div class="badge-spacer"></div>';
+  document.getElementById('prices-'+pid).innerHTML=
+    '<div class="price-card apple-card"><div class="platform-logo apple">Apple</div><div class="platform-subtitle">苹果官网直营</div><div class="final-price"><span class="price-cny">￥</span>'+fmt(orig)+'</div><div class="subsidy-note">官方定价，无国补优惠</div><div class="badge-spacer"></div><a href="'+p.links.apple+'" target="_blank" class="buy-btn">苹果官网购买</a></div>'+
+    '<div class="price-card jd-card"><div class="platform-logo jd">京东自营</div><div class="platform-subtitle">国补 15%，最高减 ￥1,500</div><div class="original-price">官方价 ￥'+fmt(orig)+'</div><div class="final-price"><span class="price-cny">￥</span>'+fmt(jdP)+'</div><div class="subsidy-note">补贴减 ￥'+fmt(orig-jdP)+'</div>'+badge(jdP===lp)+'<a href="'+p.links.jd+'" target="_blank" class="buy-btn">去京东购买</a></div>'+
+    '<div class="price-card tmall-card"><div class="platform-logo tmall">天猋旗舰</div><div class="platform-subtitle">国补 20%，最高减 ￥2,000</div><div class="original-price">官方价 ￥'+fmt(orig)+'</div><div class="final-price"><span class="price-cny">￥</span>'+fmt(tmallP)+'</div><div class="subsidy-note">补贴减 ￥'+fmt(orig-tmallP)+'</div>'+badge(tmallP===lp)+'<a href="'+p.links.tmall+'" target="_blank" class="buy-btn">去天猋购买</a></div>';
+}
+function toggleNotes(btn){btn.classList.toggle('open');btn.nextElementSibling.classList.toggle('open')}
+Object.keys(PRODUCTS).forEach(id=>renderPrices(id));
+</script>
+</body>
+</html>
